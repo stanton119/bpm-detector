@@ -5,7 +5,7 @@ import { BPMGraph } from './components/BPMGraph';
 import './App.css';
 
 function App() {
-  const { isActive, start, stop, currentBPM } = useAudioProcessor();
+  const { isActive, start, stop, currentBPM, volume } = useAudioProcessor();
   const { history, addEntry, clearHistory } = useBPMHistory(5);
 
   useEffect(() => {
@@ -31,6 +31,13 @@ function App() {
       </header>
 
       <main className="app-main">
+        <div className="volume-meter-container">
+          <div 
+            className="volume-bar" 
+            style={{ width: `${Math.min(volume * 100, 100)}%` }}
+          />
+        </div>
+
         <div className="bpm-readout-container">
           <div className={`bpm-value ${currentBPM > 0 ? 'active' : ''}`}>
             {currentBPM > 0 ? Math.round(currentBPM) : '--'}

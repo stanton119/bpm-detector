@@ -2,7 +2,7 @@
 
 export const detectBPM = (buffer: Float32Array, sampleRate: number): number => {
   const peaks = [];
-  const threshold = 0.8;
+  const threshold = 0.05;
   const minInterval = sampleRate * (60 / 220); // Max 220 BPM
   
   let lastPeakIndex = -minInterval - 1;
@@ -34,7 +34,7 @@ const HISTORY_DURATION = 10; // seconds
 
 self.onmessage = (e) => {
   const { buffer, sampleRate } = e.data;
-  const threshold = 0.8;
+  const threshold = 0.05;
   const minInterval = sampleRate * (60 / 220); // Max 220 BPM
   
   let lastPeakIndex = peaks.length > 0 ? peaks[peaks.length - 1] : -minInterval - 1;
