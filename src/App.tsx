@@ -1,35 +1,68 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect } from 'react';
+import { useAudioProcessor } from './hooks/useAudioProcessor';
+import { useBPMHistory } from './hooks/useBPMHistory';
+import { BPMGraph } from './components/BPMGraph';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { isActive, start, stop, currentBPM } = useAudioProcessor();
+  const { history, addEntry, clearHistory } = useBPMHistory(5);
+
+  useEffect(() => {
+    if (currentBPM > 0) {
+      addEntry(currentBPM);
+    }
+  }, [currentBPM, addEntry]);
+
+  const handleToggle = () => {
+    if (isActive) {
+      stop();
+    } else {
+      clearHistory();
+      start();
+    }
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className="app-container">
+      <header className="app-header">
+        <h1>BPM Detector</h1>
+        <p>Real-time tempo identification for musicians</p>
+      </header>
+
+      <main className="app-main">
+        <div className="bpm-readout-container">
+          <div className={`bpm-value ${currentBPM > 0 ? 'active' : ''}`}>
+            {currentBPM > 0 ? Math.round(currentBPM) : '--'}
+          </div>
+          <div className="bpm-label">BPM</div>
+        </div>
+
+        <div className="status-indicator">
+          {isActive ? (
+            <span className="listening">● Listening...</span>
+          ) : (
+            <span className="idle">Press Start to Detect</span>
+          )}
+        </div>
+
+        <BPMGraph history={history} />
+
+        <div className="controls">
+          <button 
+            className={`btn-primary ${isActive ? 'stop' : 'start'}`}
+            onClick={handleToggle}
+          >
+            {isActive ? 'Stop Detector' : 'Start Detector'}
+          </button>
+        </div>
+      </main>
+
+      <footer className="app-footer">
+        <p>Detecting tempo from microphone input | 5-minute rolling history</p>
+      </footer>
+    </div>
+  );
 }
 
-export default App
+export default App;

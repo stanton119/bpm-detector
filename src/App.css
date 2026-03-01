@@ -1,42 +1,123 @@
-#root {
-  max-width: 1280px;
+:root {
+  --bg-dark: #121212;
+  --bg-card: #1e1e1e;
+  --accent: #00ffcc;
+  --text-primary: #ffffff;
+  --text-secondary: #a0a0a0;
+  --error: #ff4d4d;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.app-container {
+  max-width: 900px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 40px 20px;
   text-align: center;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.app-header h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  background: linear-gradient(45deg, var(--accent), #00ccff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.app-header p {
+  color: var(--text-secondary);
+  margin-top: 10px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.app-main {
+  margin: 40px 0;
+  background: var(--bg-card);
+  padding: 40px;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-.card {
-  padding: 2em;
+.bpm-readout-container {
+  margin-bottom: 20px;
 }
 
-.read-the-docs {
-  color: #888;
+.bpm-value {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-size: 8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.bpm-value.active {
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
+}
+
+.bpm-label {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+}
+
+.status-indicator {
+  margin-bottom: 30px;
+  font-size: 0.9rem;
+}
+
+.status-indicator .listening {
+  color: var(--accent);
+}
+
+.status-indicator .idle {
+  color: var(--text-secondary);
+}
+
+.controls {
+  margin-top: 30px;
+}
+
+.btn-primary {
+  padding: 16px 40px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary.start {
+  background-color: var(--accent);
+  color: #000;
+}
+
+.btn-primary.start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 255, 204, 0.3);
+}
+
+.btn-primary.stop {
+  background-color: transparent;
+  color: var(--error);
+  border: 2px solid var(--error);
+}
+
+.btn-primary.stop:hover {
+  background-color: var(--error);
+  color: #fff;
+}
+
+.app-footer {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 40px;
 }
