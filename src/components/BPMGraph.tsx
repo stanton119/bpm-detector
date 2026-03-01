@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { BPMEntry } from '../hooks/useBPMHistory';
+import type { BPMEntry } from '../hooks/useBPMHistory';
 
 interface BPMGraphProps {
   history: BPMEntry[];
@@ -53,7 +53,6 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
     if (history.length === 0) return;
 
     const now = Date.now();
-    const startTime = history.length > 0 ? Math.min(history[0].time, now - maxMinutes * 60 * 1000) : now;
     const endTime = now;
     const duration = Math.max(now - history[0].time, maxMinutes * 60 * 1000);
     const windowStart = endTime - duration;
