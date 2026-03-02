@@ -6,7 +6,7 @@ interface BPMGraphProps {
   maxMinutes?: number;
 }
 
-export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) => {
+export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 0.5 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [zoomMinutes, setZoomMinutes] = useState(maxMinutes);
 
@@ -17,9 +17,19 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
 
   // Auto-expand zoomMinutes if it's already at or beyond the current session duration
   // This keeps the "Full Session" view active as new data comes in.
+  // Expansion stops at 5 minutes by default, but the slider can still go beyond it.
   useEffect(() => {
-    if (history.length > 0 && zoomMinutes >= Math.floor(sessionDurationMinutes) && sessionDurationMinutes > maxMinutes) {
-      setZoomMinutes(Math.ceil(sessionDurationMinutes));
+    if (history.length > 0 && sessionDurationMinutes > maxMinutes) {
+      // If we are in the "expanding" phase (under 5m) and the zoom is at the current max,
+      // keep following the expansion.
+      const isAtCurrentMax = zoomMinutes >= Math.floor(sessionDurationMinutes * 10) / 10;
+      
+      if (isAtCurrentMax && sessionDurationMinutes <= 5.0) {
+        setZoomMinutes(sessionDurationMinutes);
+      } else if (zoomMinutes >= Math.floor(sessionDurationMinutes)) {
+        // Beyond 5m, only follow if at the very end (Full Session view)
+        setZoomMinutes(Math.ceil(sessionDurationMinutes));
+      }
     }
   }, [history.length, sessionDurationMinutes, maxMinutes, zoomMinutes]);
 
@@ -117,8 +127,14 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
 
   }, [history, maxMinutes, zoomMinutes, sessionDurationMinutes]);
 
-  const showSlider = sessionDurationMinutes > maxMinutes;
-  const isFullSession = zoomMinutes >= Math.ceil(sessionDurationMinutes) && sessionDurationMinutes > maxMinutes;
+  const showSlider = sessionDurationMinutes > 0.5;
+  const isFullSession = zoomMinutes >= sessionDurationMinutes && sessionDurationMinutes > 0.5;
+
+  const formatZoomLabel = (mins: number) => {
+    if (mins <= 0.5) return '30 Seconds';
+    if (mins < 1) return `${Math.round(mins * 60)} Seconds`;
+    return `${mins.toFixed(1)} Minutes`;
+  };
 
   return (
     <div style={{ width: '100%', maxWidth: '800px', margin: '20px auto' }}>
@@ -126,12 +142,13 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
       {showSlider && (
         <div className="zoom-controls">
           <label className="zoom-label">
-            {isFullSession ? 'Full Session Overview' : `Viewing Last ${zoomMinutes} Minutes`}
+            {isFullSession ? 'Full Session Overview' : `Viewing Last ${formatZoomLabel(zoomMinutes)}`}
           </label>
           <input
             type="range"
-            min={1}
-            max={Math.ceil(sessionDurationMinutes)}
+            min={0.5}
+            max={Math.max(0.5, sessionDurationMinutes)}
+            step={0.1}
             value={zoomMinutes}
             onChange={(e) => setZoomMinutes(Number(e.target.value))}
             className="zoom-slider"
