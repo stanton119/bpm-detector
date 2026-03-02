@@ -5,3 +5,13 @@
 - [x] Task 3: BPM Detection Algorithm (Web Worker)
 - [x] Task 4: Dynamic BPM Graph (Canvas)
 - [x] Task 5: Main UI and Professional Styling
+
+## BPM Graph Zoomer
+- [x] Task 1: Update BPM History Hook
+- [x] Task 2: Add Zoom State and Slider to BPMGraph
+- [x] Task 3: Styling and Polish
+
+## Dynamic Window Evolution
+- [x] Task 1: Update Default Window and Auto-Expansion
+- [x] Task 2: Refine Canvas Window Rendering
+- [ ] Task 3: Verification and Polish
