@@ -66,7 +66,7 @@ function App() {
       </main>
 
       <footer className="app-footer">
-        <p>Detecting tempo from microphone input | 5-minute rolling history</p>
+        <p>Detecting tempo from microphone input | Dynamic session history with zoom</p>
       </footer>
     </div>
   );

@@ -12,7 +12,16 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
 
   // Calculate total session duration in minutes
   const sessionStart = history.length > 0 ? history[0].time : Date.now();
-  const sessionDurationMinutes = (Date.now() - sessionStart) / (1000 * 60);
+  // Round to nearest 0.1s to avoid redraws on every tiny clock tick/re-render
+  const sessionDurationMinutes = Math.round((Date.now() - sessionStart) / 100) / 600;
+
+  // Auto-expand zoomMinutes if it's already at or beyond the current session duration
+  // This keeps the "Full Session" view active as new data comes in.
+  useEffect(() => {
+    if (history.length > 0 && zoomMinutes >= Math.floor(sessionDurationMinutes) && sessionDurationMinutes > maxMinutes) {
+      setZoomMinutes(Math.ceil(sessionDurationMinutes));
+    }
+  }, [history.length, sessionDurationMinutes, maxMinutes, zoomMinutes]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
