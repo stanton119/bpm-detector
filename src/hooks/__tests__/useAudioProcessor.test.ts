@@ -14,11 +14,25 @@ describe('useAudioProcessor', () => {
 
     vi.stubGlobal('AudioContext', vi.fn().mockImplementation(function() {
       return {
+        state: 'running',
+        resume: vi.fn().mockResolvedValue(undefined),
+        currentTime: 0,
         createMediaStreamSource: vi.fn().mockReturnValue({
+          connect: vi.fn(),
+        }),
+        createGain: vi.fn().mockReturnValue({
+          gain: { setValueAtTime: vi.fn() },
+          connect: vi.fn(),
+        }),
+        createBiquadFilter: vi.fn().mockReturnValue({
+          type: 'lowpass',
+          frequency: { setValueAtTime: vi.fn() },
+          Q: { setValueAtTime: vi.fn() },
           connect: vi.fn(),
         }),
         createScriptProcessor: vi.fn().mockReturnValue({
           connect: vi.fn(),
+          onaudioprocess: null,
         }),
         destination: {},
         sampleRate: 44100,
