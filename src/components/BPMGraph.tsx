@@ -115,17 +115,17 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
     <div style={{ width: '100%', maxWidth: '800px', margin: '20px auto' }}>
       <canvas ref={canvasRef} style={{ width: '100%', borderRadius: '8px' }} />
       {showSlider && (
-        <div className="zoom-controls" style={{ marginTop: '10px', textAlign: 'center' }}>
-          <div style={{ color: '#666', marginBottom: '5px' }}>
-            {isFullSession ? 'Full Session Overview' : `Zoom: ${zoomMinutes} minutes`}
-          </div>
+        <div className="zoom-controls">
+          <label className="zoom-label">
+            {isFullSession ? 'Full Session Overview' : `Viewing Last ${zoomMinutes} Minutes`}
+          </label>
           <input
             type="range"
             min={1}
             max={Math.ceil(sessionDurationMinutes)}
             value={zoomMinutes}
             onChange={(e) => setZoomMinutes(Number(e.target.value))}
-            style={{ width: '100%', accentColor: '#00ffcc' }}
+            className="zoom-slider"
           />
         </div>
       )}

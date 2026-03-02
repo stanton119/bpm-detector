@@ -12,7 +12,7 @@ describe('useBPMHistory', () => {
   });
 
   test('should retain history beyond maxMinutes', () => {
-    const { result } = renderHook(() => useBPMHistory(1)); // 1 minute limit in original hook
+    const { result } = renderHook(() => useBPMHistory());
     
     const startTime = Date.now();
     act(() => {

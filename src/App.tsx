@@ -6,7 +6,7 @@ import './App.css';
 
 function App() {
   const { isActive, start, stop, currentBPM, volume } = useAudioProcessor();
-  const { history, addEntry, clearHistory } = useBPMHistory(5);
+  const { history, addEntry, clearHistory } = useBPMHistory();
 
   useEffect(() => {
     if (currentBPM > 0) {

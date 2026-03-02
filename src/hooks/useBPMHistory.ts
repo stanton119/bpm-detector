@@ -5,14 +5,12 @@ export interface BPMEntry {
   bpm: number;
 }
 
-export const useBPMHistory = (maxMinutes: number = 5) => {
+export const useBPMHistory = () => {
   const [history, setHistory] = useState<BPMEntry[]>([]);
   
   const addEntry = useCallback((bpm: number) => {
-    setHistory(prev => {
-      const now = Date.now();
-      return [...prev, { time: now, bpm }];
-    });
+    const now = Date.now();
+    setHistory(prev => [...prev, { time: now, bpm }]);
   }, []);
 
   const clearHistory = useCallback(() => {
