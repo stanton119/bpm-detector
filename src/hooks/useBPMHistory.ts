@@ -11,13 +11,9 @@ export const useBPMHistory = (maxMinutes: number = 5) => {
   const addEntry = useCallback((bpm: number) => {
     setHistory(prev => {
       const now = Date.now();
-      const newHistory = [...prev, { time: now, bpm }];
-      
-      // Filter out entries older than maxMinutes
-      const cutoff = now - maxMinutes * 60 * 1000;
-      return newHistory.filter(e => e.time >= cutoff);
+      return [...prev, { time: now, bpm }];
     });
-  }, [maxMinutes]);
+  }, []);
 
   const clearHistory = useCallback(() => {
     setHistory([]);
