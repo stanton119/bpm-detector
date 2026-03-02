@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import type { BPMEntry } from '../hooks/useBPMHistory';
 
 interface BPMGraphProps {
@@ -8,6 +8,11 @@ interface BPMGraphProps {
 
 export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [zoomMinutes, setZoomMinutes] = useState(maxMinutes);
+
+  // Calculate total session duration in minutes
+  const sessionStart = history.length > 0 ? history[0].time : Date.now();
+  const sessionDurationMinutes = (Date.now() - sessionStart) / (1000 * 60);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -54,8 +59,16 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
 
     const now = Date.now();
     const endTime = now;
-    const duration = Math.max(now - history[0].time, maxMinutes * 60 * 1000);
-    const windowStart = endTime - duration;
+    
+    // Zoom logic:
+    // If zoomMinutes is larger than session duration, we show the whole session.
+    // Otherwise, we show the most recent zoomMinutes.
+    const durationMs = Math.min(zoomMinutes, sessionDurationMinutes) * 60 * 1000;
+    // However, if session duration is less than maxMinutes (initial phase), 
+    // we use maxMinutes as the base window to avoid flickering/excessive scaling.
+    const effectiveDuration = Math.max(durationMs, maxMinutes * 60 * 1000);
+    
+    const windowStart = endTime - effectiveDuration;
 
     // Draw Plot
     ctx.strokeStyle = '#00ffcc';
@@ -64,14 +77,20 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
 
     history.forEach((point, i) => {
       // Map time to X (window from windowStart to endTime)
-      const x = padding + ((point.time - windowStart) / duration) * plotWidth;
+      const x = padding + ((point.time - windowStart) / effectiveDuration) * plotWidth;
       // Map BPM to Y (0 to 200)
       const y = padding + (1 - point.bpm / 200) * plotHeight;
 
-      if (i === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
+      // Only draw points that are within the current window
+      if (x >= padding && x <= width - padding) {
+        if (ctx.getLineDash().length === 0 && i > 0 && history[i-1].time < windowStart) {
+            // If the previous point was outside the window, we should move to the first point inside
+            ctx.moveTo(x, y);
+        } else if (i === 0 || history[i-1].time < windowStart) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
       }
     });
     ctx.stroke();
@@ -79,7 +98,7 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
     // Add current dot
     if (history.length > 0) {
       const lastPoint = history[history.length - 1];
-      const x = padding + ((lastPoint.time - windowStart) / duration) * plotWidth;
+      const x = padding + ((lastPoint.time - windowStart) / effectiveDuration) * plotWidth;
       const y = padding + (1 - lastPoint.bpm / 200) * plotHeight;
       ctx.fillStyle = '#00ffcc';
       ctx.beginPath();
@@ -87,11 +106,29 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 5 }) =
       ctx.fill();
     }
 
-  }, [history, maxMinutes]);
+  }, [history, maxMinutes, zoomMinutes, sessionDurationMinutes]);
+
+  const showSlider = sessionDurationMinutes > maxMinutes;
+  const isFullSession = zoomMinutes >= Math.ceil(sessionDurationMinutes) && sessionDurationMinutes > maxMinutes;
 
   return (
     <div style={{ width: '100%', maxWidth: '800px', margin: '20px auto' }}>
       <canvas ref={canvasRef} style={{ width: '100%', borderRadius: '8px' }} />
+      {showSlider && (
+        <div className="zoom-controls" style={{ marginTop: '10px', textAlign: 'center' }}>
+          <div style={{ color: '#666', marginBottom: '5px' }}>
+            {isFullSession ? 'Full Session Overview' : `Zoom: ${zoomMinutes} minutes`}
+          </div>
+          <input
+            type="range"
+            min={1}
+            max={Math.ceil(sessionDurationMinutes)}
+            value={zoomMinutes}
+            onChange={(e) => setZoomMinutes(Number(e.target.value))}
+            style={{ width: '100%', accentColor: '#00ffcc' }}
+          />
+        </div>
+      )}
     </div>
   );
 };
