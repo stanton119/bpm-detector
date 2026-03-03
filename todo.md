@@ -15,3 +15,9 @@
 - [x] Task 1: Update Default Window and Auto-Expansion
 - [x] Task 2: Refine Canvas Window Rendering
 - [ ] Task 3: Verification and Polish
+
+## Autocorrelation BPM Detection
+- [x] Task 1: Refactor BPM Worker for Multiple Methods
+- [x] Task 2: Update `useAudioProcessor` Hook
+- [x] Task 3: Add UI Selector to `App.tsx`
+- [x] Task 4: Final Validation and Testing
