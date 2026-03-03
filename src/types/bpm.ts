@@ -1,9 +1,9 @@
 // src/types/bpm.ts
 
-export type DetectionMethod = 'peak' | 'autocorrelation';
+export const BPM_TYPES = true;
 
 export type WorkerInput = 
   | { type: 'AUDIO_DATA'; buffer: Float32Array; sampleRate: number }
-  | { type: 'SET_METHOD'; method: DetectionMethod };
+  | { type: 'SET_METHOD'; method: 'peak' | 'autocorrelation' };
 
 export type WorkerOutput = { bpm: number };

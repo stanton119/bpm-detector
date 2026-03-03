@@ -1,5 +1,5 @@
 // src/workers/bpm.worker.ts
-import { DetectionMethod, WorkerInput } from '../types/bpm';
+import type { WorkerInput } from '../types/bpm';
 
 // --- Peak Detection State ---
 let peaks: number[] = [];
@@ -15,7 +15,7 @@ let envelopeOffset = 0;
 let lastEnvelopeValue = 0;
 const ENVELOPE_SMOOTHING = 0.95; // Smoothing factor (α) for LPF
 
-let currentMethod: DetectionMethod = 'peak';
+let currentMethod: 'peak' | 'autocorrelation' = 'peak';
 
 /**
  * Legacy Peak Detection Algorithm

@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { DetectionMethod } from '../types/bpm';
+
+export type DetectionMethod = 'peak' | 'autocorrelation';
 
 export const useAudioProcessor = () => {
   const [isActive, setIsActive] = useState(false);
