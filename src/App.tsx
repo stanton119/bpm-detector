@@ -5,7 +5,15 @@ import { BPMGraph } from './components/BPMGraph';
 import './App.css';
 
 function App() {
-  const { isActive, start, stop, currentBPM, volume } = useAudioProcessor();
+  const { 
+    isActive, 
+    start, 
+    stop, 
+    currentBPM, 
+    volume, 
+    detectionMethod, 
+    setDetectionMethod 
+  } = useAudioProcessor();
   const { history, addEntry, clearHistory } = useBPMHistory();
 
   useEffect(() => {
@@ -47,10 +55,25 @@ function App() {
 
         <div className="status-indicator">
           {isActive ? (
-            <span className="listening">● Listening...</span>
+            <span className="listening">● Listening ({detectionMethod === 'peak' ? 'Peak' : 'Auto-Correlation'})...</span>
           ) : (
             <span className="idle">Press Start to Detect</span>
           )}
+        </div>
+
+        <div className="method-selector">
+          <button 
+            className={`method-btn ${detectionMethod === 'peak' ? 'active' : ''}`}
+            onClick={() => setDetectionMethod('peak')}
+          >
+            Peak Detection
+          </button>
+          <button 
+            className={`method-btn ${detectionMethod === 'autocorrelation' ? 'active' : ''}`}
+            onClick={() => setDetectionMethod('autocorrelation')}
+          >
+            Auto-Correlation
+          </button>
         </div>
 
         <BPMGraph history={history} />
