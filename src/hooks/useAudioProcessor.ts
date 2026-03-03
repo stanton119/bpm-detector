@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { DetectionMethod } from '../workers/bpm.worker';
+import { DetectionMethod } from '../types/bpm';
 
 export const useAudioProcessor = () => {
   const [isActive, setIsActive] = useState(false);
