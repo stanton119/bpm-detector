@@ -1,11 +1,30 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { DetectionMethod } from '../workers/bpm.worker';
 
 export const useAudioProcessor = () => {
   const [isActive, setIsActive] = useState(false);
   const [currentBPM, setCurrentBPM] = useState(0);
   const [volume, setVolume] = useState(0);
+  const [detectionMethod, setDetectionMethod] = useState<DetectionMethod>('peak');
   const workerRef = useRef<Worker | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const lowpassRef = useRef<BiquadFilterNode | null>(null);
+
+  // Update worker method when it changes
+  useEffect(() => {
+    if (workerRef.current) {
+      workerRef.current.postMessage({
+        type: 'SET_METHOD',
+        method: detectionMethod
+      });
+    }
+
+    // Adjust filter frequency based on method
+    if (lowpassRef.current && audioContextRef.current) {
+      const freq = detectionMethod === 'peak' ? 150 : 2000; // Higher for guitar transients
+      lowpassRef.current.frequency.setTargetAtTime(freq, audioContextRef.current.currentTime, 0.1);
+    }
+  }, [detectionMethod]);
 
   const start = useCallback(async () => {
     try {
@@ -26,12 +45,19 @@ export const useAudioProcessor = () => {
       // Add a Low-Pass Filter to help isolate the kick drum/bass
       const lowpass = audioContextRef.current.createBiquadFilter();
       lowpass.type = 'lowpass';
-      lowpass.frequency.setValueAtTime(150, audioContextRef.current.currentTime);
+      lowpass.frequency.setValueAtTime(detectionMethod === 'peak' ? 150 : 2000, audioContextRef.current.currentTime);
       lowpass.Q.setValueAtTime(1, audioContextRef.current.currentTime);
+      lowpassRef.current = lowpass;
 
       console.log('Initializing worker...');
       workerRef.current = new Worker(new URL('../workers/bpm.worker.ts', import.meta.url), {
         type: 'module'
+      });
+
+      // Set initial method
+      workerRef.current.postMessage({
+        type: 'SET_METHOD',
+        method: detectionMethod
       });
       
       workerRef.current.onmessage = (e) => {
@@ -59,15 +85,15 @@ export const useAudioProcessor = () => {
         const rms = Math.sqrt(sum / inputBuffer.length);
         
         // Convert to a 0-1 range that is more sensitive to low volumes
-        // Using a simple logarithmic approximation
-        const db = 20 * Math.log10(rms + 1e-6); // offset to avoid log(0)
-        const normalized = Math.max(0, (db + 60) / 60); // -60dB to 0dB range
+        const db = 20 * Math.log10(rms + 1e-6);
+        const normalized = Math.max(0, (db + 60) / 60);
         setVolume(normalized);
 
         const bufferCopy = new Float32Array(inputBuffer);
         
         if (workerRef.current) {
           workerRef.current.postMessage({
+            type: 'AUDIO_DATA',
             buffer: bufferCopy,
             sampleRate: audioContextRef.current?.sampleRate
           });
@@ -80,15 +106,18 @@ export const useAudioProcessor = () => {
       console.error('Error accessing microphone:', error);
       setIsActive(false);
     }
-  }, []);
+  }, [detectionMethod]);
 
   const stop = useCallback(() => {
     audioContextRef.current?.close();
     workerRef.current?.terminate();
+    workerRef.current = null;
+    audioContextRef.current = null;
+    lowpassRef.current = null;
     setIsActive(false);
     setCurrentBPM(0);
     setVolume(0);
   }, []);
 
-  return { isActive, start, stop, currentBPM, volume };
+  return { isActive, start, stop, currentBPM, volume, detectionMethod, setDetectionMethod };
 };

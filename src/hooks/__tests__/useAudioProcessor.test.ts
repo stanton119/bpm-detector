@@ -26,7 +26,7 @@ describe('useAudioProcessor', () => {
         }),
         createBiquadFilter: vi.fn().mockReturnValue({
           type: 'lowpass',
-          frequency: { setValueAtTime: vi.fn() },
+          frequency: { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn() },
           Q: { setValueAtTime: vi.fn() },
           connect: vi.fn(),
         }),
@@ -57,5 +57,21 @@ describe('useAudioProcessor', () => {
     });
 
     expect(result.current.isActive).toBe(true);
+  });
+
+  it('should allow switching detection methods', async () => {
+    const { result } = renderHook(() => useAudioProcessor());
+    
+    await act(async () => {
+      await result.current.start();
+    });
+
+    expect(result.current.detectionMethod).toBe('peak');
+
+    await act(async () => {
+      result.current.setDetectionMethod('autocorrelation');
+    });
+
+    expect(result.current.detectionMethod).toBe('autocorrelation');
   });
 });
