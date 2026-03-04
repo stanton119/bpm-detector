@@ -14,7 +14,10 @@ function App() {
     detectionMethod, 
     setDetectionMethod,
     windowSize,
-    setWindowSize
+    setWindowSize,
+    isXRayMode,
+    setIsXRayMode,
+    acfData
   } = useAudioProcessor();
   const { history, addEntry, clearHistory } = useBPMHistory();
 
@@ -95,10 +98,19 @@ function App() {
               onChange={(e) => setWindowSize(parseFloat(e.target.value))}
               className="stability-slider"
             />
+            <div style={{ marginTop: '15px' }}>
+              <button 
+                className={`method-btn ${isXRayMode ? 'active' : ''}`}
+                onClick={() => setIsXRayMode(!isXRayMode)}
+                style={{ fontSize: '0.8rem', padding: '6px 15px' }}
+              >
+                {isXRayMode ? 'Hide ACF Debug' : 'Show ACF Debug (X-Ray)'}
+              </button>
+            </div>
           </div>
         )}
 
-        <BPMGraph history={history} />
+        <BPMGraph history={history} xRayData={acfData} />
 
         <div className="controls">
           <button 
