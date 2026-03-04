@@ -16,8 +16,15 @@
 - [x] Task 2: Refine Canvas Window Rendering
 - [ ] Task 3: Verification and Polish
 
-## Autocorrelation BPM Detection
-- [x] Task 1: Refactor BPM Worker for Multiple Methods
+## BPM Stability Improvements
+- [x] Task 1: Initialize Stability State in BPM Worker
+- [x] Task 2: Implement Harmonic Weighting
+- [x] Task 3: Implement Parabolic Interpolation
+- [x] Task 4: Implement Median Filtering
+- [x] Task 5: Verify Stability with Tests
+
+## Dynamic Window Control
+- [x] Task 1: Update Worker to Support Dynamic Window Sizing
 - [x] Task 2: Update `useAudioProcessor` Hook
-- [x] Task 3: Add UI Selector to `App.tsx`
-- [x] Task 4: Final Validation and Testing
+- [x] Task 3: Add Window Control Slider to UI
+- [x] Task 4: Final Validation
