@@ -9,7 +9,7 @@ const PEAK_THRESHOLD = 0.05;
 
 // --- Autocorrelation State ---
 const ENVELOPE_DOWNSAMPLE_FACTOR = 100;
-const ENVELOPE_HISTORY_DURATION = 4; // seconds
+let envelopeHistoryDuration = 4; // seconds (Dynamic)
 let envelopeHistory: Float32Array = new Float32Array(0);
 let envelopeOffset = 0;
 let lastEnvelopeValue = 0;
@@ -68,7 +68,7 @@ const processPeakDetection = (buffer: Float32Array, sampleRate: number) => {
  */
 const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
   const downsampledRate = sampleRate / ENVELOPE_DOWNSAMPLE_FACTOR;
-  const historySize = Math.floor(ENVELOPE_HISTORY_DURATION * downsampledRate);
+  const historySize = Math.floor(envelopeHistoryDuration * downsampledRate);
   
   if (envelopeHistory.length !== historySize) {
     envelopeHistory = new Float32Array(historySize);
@@ -146,7 +146,7 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
   return 0;
 };
 
-const getMedian = (arr: number[]) => {
+export const getMedian = (arr: number[]) => {
   const sorted = [...arr].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)];
 };
@@ -154,6 +154,13 @@ const getMedian = (arr: number[]) => {
 // Handle messages from the main thread
 self.onmessage = (e: MessageEvent<WorkerInput>) => {
   const data = e.data;
+
+  if (data.type === 'SET_WINDOW_SIZE') {
+    envelopeHistoryDuration = data.size;
+    envelopeHistory = new Float32Array(0); // Clear to realloc in next process call
+    recentBPMs = [];
+    return;
+  }
 
   if (data.type === 'SET_METHOD') {
     currentMethod = data.method;
@@ -196,6 +203,7 @@ export const detectBPMAutocorrelation = (buffer: Float32Array, sampleRate: numbe
   envelopeOffset = 0;
   sampleOffset = 0;
   lastEnvelopeValue = 0;
+  recentBPMs = [];
   return processAutocorrelation(buffer, sampleRate);
 };
 
