@@ -28,3 +28,10 @@
 - [x] Task 2: Update `useAudioProcessor` Hook
 - [x] Task 3: Add Window Control Slider to UI
 - [x] Task 4: Final Validation
+
+## X-Ray ACF Mode (Debug View)
+- [x] Task 1: Update Worker to Send ACF Data
+- [x] Task 2: Update `useAudioProcessor` Hook
+- [x] Task 3: Update `BPMGraph` for X-Ray Rendering
+- [x] Task 4: Add X-Ray Toggle to UI
+- [x] Task 5: Final Validation
