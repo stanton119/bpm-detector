@@ -146,6 +146,11 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
   return 0;
 };
 
+const getMedian = (arr: number[]) => {
+  const sorted = [...arr].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+};
+
 // Handle messages from the main thread
 self.onmessage = (e: MessageEvent<WorkerInput>) => {
   const data = e.data;
@@ -171,7 +176,12 @@ self.onmessage = (e: MessageEvent<WorkerInput>) => {
     } else {
       const bpm = processAutocorrelation(buffer, sampleRate);
       if (bpm > 0) {
-        self.postMessage({ bpm });
+        recentBPMs.push(bpm);
+        if (recentBPMs.length > MEDIAN_WINDOW_SIZE) {
+          recentBPMs.shift();
+        }
+        const stableBPM = getMedian(recentBPMs);
+        self.postMessage({ bpm: stableBPM });
       }
     }
   }
