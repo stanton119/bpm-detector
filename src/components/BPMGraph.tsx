@@ -4,9 +4,10 @@ import type { BPMEntry } from '../hooks/useBPMHistory';
 interface BPMGraphProps {
   history: BPMEntry[];
   maxMinutes?: number;
+  xRayData?: { data: Float32Array, bestLag: number, minLag: number, maxLag: number } | null;
 }
 
-export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 0.5 }) => {
+export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 0.5, xRayData }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [zoomMinutes, setZoomMinutes] = useState(maxMinutes);
 
@@ -53,8 +54,67 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 0.5 })
 
     ctx.clearRect(0, 0, width, height);
 
+    // X-Ray Mode (ACF Curve) Rendering
+    if (xRayData) {
+      // Draw background
+      ctx.fillStyle = '#1e1e1e';
+      ctx.fillRect(0, 0, width, height);
+
+      const { data, bestLag, minLag, maxLag } = xRayData;
+      const numPoints = data.length;
+      
+      // Find max value for normalization
+      let maxValue = 0.001;
+      for (let i = 0; i < numPoints; i++) {
+        if (data[i] > maxValue) maxValue = data[i];
+      }
+
+      // Draw ACF Curve
+      ctx.strokeStyle = '#00ffcc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      
+      for (let i = 0; i < numPoints; i++) {
+        // Map lag position to X (from minLag to maxLag)
+        const x = padding + (i / (numPoints - 1)) * plotWidth;
+        const y = padding + (1 - data[i] / maxValue) * plotHeight;
+        
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Highlight best lag
+      if (bestLag >= minLag && bestLag <= maxLag) {
+        const x = padding + ((bestLag - minLag) / (maxLag - minLag)) * plotWidth;
+        ctx.strokeStyle = '#fff';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(x, padding);
+        ctx.lineTo(x, height - padding);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // Draw a label for the peak
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('DETECTED BEAT', x, padding - 15);
+        ctx.textAlign = 'left';
+      }
+
+      // Draw axis labels
+      ctx.fillStyle = '#666';
+      ctx.font = '10px Arial';
+      ctx.fillText('60 BPM', padding, height - 10);
+      ctx.fillText('220 BPM', width - padding - 40, height - 10);
+      ctx.fillText('Correlation Amplitude (Normalized)', padding, padding - 10);
+      
+      return;
+    }
+
+    // Normal History Rendering
     // Draw background
-    ctx.fillStyle = '#1e1e1e';
     ctx.fillRect(0, 0, width, height);
 
     // Draw Grid
@@ -125,7 +185,7 @@ export const BPMGraph: React.FC<BPMGraphProps> = ({ history, maxMinutes = 0.5 })
       ctx.fill();
     }
 
-  }, [history, maxMinutes, zoomMinutes, sessionDurationMinutes]);
+  }, [history, maxMinutes, zoomMinutes, sessionDurationMinutes, xRayData]);
 
   const showSlider = sessionDurationMinutes > 0.5;
   const isFullSession = zoomMinutes >= sessionDurationMinutes && sessionDurationMinutes > 0.5;
