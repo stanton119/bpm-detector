@@ -8,6 +8,8 @@ export const useAudioProcessor = () => {
   const [volume, setVolume] = useState(0);
   const [detectionMethod, setDetectionMethod] = useState<DetectionMethod>('peak');
   const [windowSize, setWindowSize] = useState(4.0);
+  const [isXRayMode, setIsXRayMode] = useState(false);
+  const [acfData, setAcfData] = useState<{ data: Float32Array, bestLag: number, minLag: number, maxLag: number } | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const lowpassRef = useRef<BiquadFilterNode | null>(null);
@@ -37,6 +39,16 @@ export const useAudioProcessor = () => {
       });
     }
   }, [windowSize]);
+
+  // Update worker X-Ray mode when it changes
+  useEffect(() => {
+    if (workerRef.current) {
+      workerRef.current.postMessage({
+        type: 'SET_XRAY',
+        enabled: isXRayMode
+      });
+    }
+  }, [isXRayMode]);
 
   const start = useCallback(async () => {
     try {
@@ -77,10 +89,24 @@ export const useAudioProcessor = () => {
         type: 'SET_WINDOW_SIZE',
         size: windowSize
       });
+
+      // Set initial X-Ray mode
+      workerRef.current.postMessage({
+        type: 'SET_XRAY',
+        enabled: isXRayMode
+      });
       
       workerRef.current.onmessage = (e) => {
         if (e.data.bpm) {
           setCurrentBPM(e.data.bpm);
+        }
+        if (e.data.acfData) {
+          setAcfData({
+            data: e.data.acfData,
+            bestLag: e.data.bestLag,
+            minLag: e.data.minLag,
+            maxLag: e.data.maxLag
+          });
         }
       };
 
@@ -135,7 +161,14 @@ export const useAudioProcessor = () => {
     setIsActive(false);
     setCurrentBPM(0);
     setVolume(0);
+    setAcfData(null);
   }, []);
 
-  return { isActive, start, stop, currentBPM, volume, detectionMethod, setDetectionMethod, windowSize, setWindowSize };
+  return { 
+    isActive, start, stop, currentBPM, volume, 
+    detectionMethod, setDetectionMethod, 
+    windowSize, setWindowSize,
+    isXRayMode, setIsXRayMode,
+    acfData
+  };
 };
