@@ -101,6 +101,19 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
   const correlations = new Float32Array(maxLag + 1);
   const targetLag = downsampledRate * (60 / TARGET_BPM);
 
+  // Mean Subtraction (DC Removal)
+  let sum = 0;
+  for (let i = 0; i < historySize; i++) {
+    sum += envelopeHistory[i];
+  }
+  const mean = sum / historySize;
+
+  // Pre-center the envelope for sharper peaks
+  const centeredEnvelope = new Float32Array(historySize);
+  for (let i = 0; i < historySize; i++) {
+    centeredEnvelope[i] = envelopeHistory[i] - mean;
+  }
+
   for (let lag = minLag; lag <= maxLag; lag++) {
     let correlation = 0;
     const windowSize = Math.floor(historySize / 2);
@@ -108,7 +121,7 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
     for (let j = 0; j < windowSize; j++) {
       const idx1 = (envelopeOffset - 1 - j + historySize) % historySize;
       const idx2 = (envelopeOffset - 1 - j - lag + historySize) % historySize;
-      correlation += envelopeHistory[idx1] * envelopeHistory[idx2];
+      correlation += centeredEnvelope[idx1] * centeredEnvelope[idx2];
     }
     
     // Apply harmonic weighting (Gaussian bias toward TARGET_BPM)
