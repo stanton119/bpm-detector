@@ -97,6 +97,7 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
   const maxLag = Math.floor(downsampledRate * (60 / minBPM));
 
   const correlations = new Float32Array(maxLag + 1);
+  const targetLag = downsampledRate * (60 / TARGET_BPM);
 
   for (let lag = minLag; lag <= maxLag; lag++) {
     let correlation = 0;
@@ -107,7 +108,10 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
       const idx2 = (envelopeOffset - 1 - j - lag + historySize) % historySize;
       correlation += envelopeHistory[idx1] * envelopeHistory[idx2];
     }
-    correlations[lag] = correlation;
+    
+    // Apply harmonic weighting (Gaussian bias toward TARGET_BPM)
+    const weight = Math.exp(-0.5 * Math.pow((lag - targetLag) / 100, 2));
+    correlations[lag] = correlation * (0.8 + 0.2 * weight);
   }
 
   // Find the best lag (highest correlation)
