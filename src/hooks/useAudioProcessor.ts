@@ -7,6 +7,7 @@ export const useAudioProcessor = () => {
   const [currentBPM, setCurrentBPM] = useState(0);
   const [volume, setVolume] = useState(0);
   const [detectionMethod, setDetectionMethod] = useState<DetectionMethod>('peak');
+  const [windowSize, setWindowSize] = useState(4.0);
   const workerRef = useRef<Worker | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const lowpassRef = useRef<BiquadFilterNode | null>(null);
@@ -26,6 +27,16 @@ export const useAudioProcessor = () => {
       lowpassRef.current.frequency.setTargetAtTime(freq, audioContextRef.current.currentTime, 0.1);
     }
   }, [detectionMethod]);
+
+  // Update worker window size when it changes
+  useEffect(() => {
+    if (workerRef.current) {
+      workerRef.current.postMessage({
+        type: 'SET_WINDOW_SIZE',
+        size: windowSize
+      });
+    }
+  }, [windowSize]);
 
   const start = useCallback(async () => {
     try {
@@ -59,6 +70,12 @@ export const useAudioProcessor = () => {
       workerRef.current.postMessage({
         type: 'SET_METHOD',
         method: detectionMethod
+      });
+
+      // Set initial window size
+      workerRef.current.postMessage({
+        type: 'SET_WINDOW_SIZE',
+        size: windowSize
       });
       
       workerRef.current.onmessage = (e) => {
@@ -120,5 +137,5 @@ export const useAudioProcessor = () => {
     setVolume(0);
   }, []);
 
-  return { isActive, start, stop, currentBPM, volume, detectionMethod, setDetectionMethod };
+  return { isActive, start, stop, currentBPM, volume, detectionMethod, setDetectionMethod, windowSize, setWindowSize };
 };
