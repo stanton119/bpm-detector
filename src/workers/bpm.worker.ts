@@ -127,9 +127,9 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
     // Normalize by window size for unbiased comparison
     const normalizedCorrelation = correlation / windowSize;
     
-    // Apply harmonic weighting (Gaussian bias toward TARGET_BPM)
+    // Apply harmonic weighting (Gentle 10% bias toward TARGET_BPM)
     const weight = Math.exp(-0.5 * Math.pow((lag - targetLag) / 100, 2));
-    correlations[lag] = normalizedCorrelation * (0.8 + 0.2 * weight);
+    correlations[lag] = normalizedCorrelation * (0.9 + 0.1 * weight);
   }
 
   // Find the best lag (highest correlation)
