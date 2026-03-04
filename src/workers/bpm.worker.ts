@@ -15,6 +15,14 @@ let envelopeOffset = 0;
 let lastEnvelopeValue = 0;
 const ENVELOPE_SMOOTHING = 0.95; // Smoothing factor (α) for LPF
 
+// --- Stability State ---
+const MEDIAN_WINDOW_SIZE = 7;
+let recentBPMs: number[] = [];
+
+// Harmonic Weighting Constants
+const TARGET_BPM = 110;
+const SIGMA_BPM = 50; // Controls the width of the Gaussian bias
+
 let currentMethod: 'peak' | 'autocorrelation' = 'peak';
 
 /**
@@ -135,6 +143,7 @@ self.onmessage = (e: MessageEvent<WorkerInput>) => {
   if (data.type === 'SET_METHOD') {
     currentMethod = data.method;
     // Reset states on method change to avoid cross-pollution
+    recentBPMs = [];
     if (currentMethod === 'peak') {
       peaks = [];
       sampleOffset = 0;
