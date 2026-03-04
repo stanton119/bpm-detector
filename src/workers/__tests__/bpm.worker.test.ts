@@ -42,9 +42,9 @@ describe('BPM Detection Algorithm', () => {
         }
       }
       
-      const bpm = detectBPMAutocorrelation(buffer, sampleRate);
+      const result = detectBPMAutocorrelation(buffer, sampleRate);
       // Autocorrelation should find 120 BPM
-      expect(bpm).toBeCloseTo(120, 0);
+      expect(result.bpm).toBeCloseTo(120, 0);
     });
 
     it('detects 80 BPM from a complex pulse pattern', () => {
@@ -62,8 +62,8 @@ describe('BPM Detection Algorithm', () => {
         }
       }
       
-      const bpm = detectBPMAutocorrelation(buffer, sampleRate);
-      expect(bpm).toBeCloseTo(80, 0);
+      const result = detectBPMAutocorrelation(buffer, sampleRate);
+      expect(result.bpm).toBeCloseTo(80, 0);
     });
 
     it('uses parabolic interpolation for precision (not just discrete samples)', () => {
@@ -86,10 +86,8 @@ describe('BPM Detection Algorithm', () => {
         }
       }
       
-      const bpm = detectBPMAutocorrelation(buffer, sampleRate);
-      // Without parabolic interpolation, it would likely be 120.27 or 119.72
-      // With it, it should be very close to 120.0
-      expect(bpm).toBeCloseTo(120, 1);
+      const result = detectBPMAutocorrelation(buffer, sampleRate);
+      expect(result.bpm).toBeCloseTo(120, 1);
     });
 
     it('rejects outliers using median filter', () => {

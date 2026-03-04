@@ -23,6 +23,8 @@ let recentBPMs: number[] = [];
 const TARGET_BPM = 110;
 const SIGMA_BPM = 50; // Controls the width of the Gaussian bias
 
+let isXRayEnabled = false;
+
 let currentMethod: 'peak' | 'autocorrelation' = 'peak';
 
 /**
@@ -133,17 +135,25 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
     }
   }
 
+  let finalBPM = 0;
   if (bestLag > minLag && bestLag < maxLag) {
     const alpha = correlations[bestLag - 1];
     const beta = correlations[bestLag];
     const gamma = correlations[bestLag + 1];
     const p = 0.5 * (alpha - gamma) / (alpha - 2 * beta + gamma);
     const refinedLag = bestLag + p;
-    return (60 * downsampledRate) / refinedLag;
+    finalBPM = (60 * downsampledRate) / refinedLag;
   } else if (bestLag > 0) {
-    return (60 * downsampledRate) / bestLag;
+    finalBPM = (60 * downsampledRate) / bestLag;
   }
-  return 0;
+
+  return { 
+    bpm: finalBPM, 
+    acfData: isXRayEnabled ? correlations.slice(minLag, maxLag + 1) : undefined,
+    bestLag,
+    minLag,
+    maxLag
+  };
 };
 
 export const getMedian = (arr: number[]) => {
@@ -159,6 +169,11 @@ self.onmessage = (e: MessageEvent<WorkerInput>) => {
     envelopeHistoryDuration = data.size;
     envelopeHistory = new Float32Array(0); // Clear to realloc in next process call
     recentBPMs = [];
+    return;
+  }
+
+  if (data.type === 'SET_XRAY') {
+    isXRayEnabled = data.enabled;
     return;
   }
 
@@ -181,14 +196,21 @@ self.onmessage = (e: MessageEvent<WorkerInput>) => {
     if (currentMethod === 'peak') {
       processPeakDetection(buffer, sampleRate);
     } else {
-      const bpm = processAutocorrelation(buffer, sampleRate);
+      const result = processAutocorrelation(buffer, sampleRate);
+      const { bpm, acfData, bestLag, minLag, maxLag } = result;
       if (bpm > 0) {
         recentBPMs.push(bpm);
         if (recentBPMs.length > MEDIAN_WINDOW_SIZE) {
           recentBPMs.shift();
         }
         const stableBPM = getMedian(recentBPMs);
-        self.postMessage({ bpm: stableBPM });
+        self.postMessage({ 
+          bpm: stableBPM,
+          acfData,
+          bestLag,
+          minLag,
+          maxLag
+        });
       }
     }
   }
@@ -197,14 +219,15 @@ self.onmessage = (e: MessageEvent<WorkerInput>) => {
 /**
  * Functional wrapper for testing autocorrelation
  */
-export const detectBPMAutocorrelation = (buffer: Float32Array, sampleRate: number): number => {
+export const detectBPMAutocorrelation = (buffer: Float32Array, sampleRate: number): { bpm: number } => {
   // Reset state for clean test
   envelopeHistory = new Float32Array(0);
   envelopeOffset = 0;
   sampleOffset = 0;
   lastEnvelopeValue = 0;
   recentBPMs = [];
-  return processAutocorrelation(buffer, sampleRate);
+  const result = processAutocorrelation(buffer, sampleRate);
+  return { bpm: result.bpm };
 };
 
 // Keep the old export for existing tests (modified to fit new structure)
