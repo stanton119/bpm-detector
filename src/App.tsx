@@ -12,7 +12,9 @@ function App() {
     currentBPM, 
     volume, 
     detectionMethod, 
-    setDetectionMethod 
+    setDetectionMethod,
+    windowSize,
+    setWindowSize
   } = useAudioProcessor();
   const { history, addEntry, clearHistory } = useBPMHistory();
 
@@ -75,6 +77,26 @@ function App() {
             Auto-Correlation
           </button>
         </div>
+
+        {detectionMethod === 'autocorrelation' && (
+          <div className="stability-control">
+            <div className="stability-header">
+              <label>Detection Stability: <strong>{windowSize}s</strong></label>
+              <span className="stability-tag">
+                {windowSize <= 2.5 ? 'Live Tracking' : windowSize <= 5.5 ? 'Balanced' : 'Rock Solid'}
+              </span>
+            </div>
+            <input 
+              type="range" 
+              min="1.0" 
+              max="8.0" 
+              step="0.5" 
+              value={windowSize} 
+              onChange={(e) => setWindowSize(parseFloat(e.target.value))}
+              className="stability-slider"
+            />
+          </div>
+        )}
 
         <BPMGraph history={history} />
 
