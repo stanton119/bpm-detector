@@ -133,9 +133,15 @@ const processAutocorrelation = (buffer: Float32Array, sampleRate: number) => {
     }
   }
 
-  if (bestLag > 0) {
-    const bpm = (60 * downsampledRate) / bestLag;
-    return bpm;
+  if (bestLag > minLag && bestLag < maxLag) {
+    const alpha = correlations[bestLag - 1];
+    const beta = correlations[bestLag];
+    const gamma = correlations[bestLag + 1];
+    const p = 0.5 * (alpha - gamma) / (alpha - 2 * beta + gamma);
+    const refinedLag = bestLag + p;
+    return (60 * downsampledRate) / refinedLag;
+  } else if (bestLag > 0) {
+    return (60 * downsampledRate) / bestLag;
   }
   return 0;
 };
