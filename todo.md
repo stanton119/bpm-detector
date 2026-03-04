@@ -35,3 +35,9 @@
 - [x] Task 3: Update `BPMGraph` for X-Ray Rendering
 - [x] Task 4: Add X-Ray Toggle to UI
 - [x] Task 5: Final Validation
+
+## ACF Sharpening & Normalization
+- [x] Task 1: Implement Envelope Mean Subtraction
+- [x] Task 2: Implement Lag Normalization
+- [x] Task 3: Harmonic Bias Re-tuning
+- [x] Task 4: Final Validation
